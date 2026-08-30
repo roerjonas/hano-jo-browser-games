@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zombie an der Tür</title>
+  <link rel="stylesheet" href="zombie.css">
+</head>
+<body>
+  <a href="index.html" class="back-link">← Zurück zum Menü</a>
+  <div class="game-wrap">
+    <div class="hud">
+      <div class="hud-left">
+        <span class="hud-label">Reingelassen:</span>
+        <span class="hud-stat"><b id="let-in">0</b> / 10</span>
+      </div>
+      <button id="btn-hints" class="hint-btn">📋 Steckbrief</button>
+      <div class="hud-right">
+        <span class="hud-label">Abgewehrt:</span>
+        <span class="hud-stat zomb"><b id="zapped">0</b></span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="game" width="960" height="600"></canvas>
+
+      <div id="overlay-menu" class="overlay">
+        <h1 id="briefing-title">🧟 Zombie an der Tür</h1>
+        <p class="subtitle">Es klingelt — aber wer steht da draußen, Mensch oder Zombie?</p>
+        <p class="briefing-intro">📋 <b>Steckbrief:</b> Daran erkennst du die Zombies <b>heute</b>:</p>
+        <div class="sign-list" id="sign-list"></div>
+        <div class="rules">
+          <p>✅ Wer <b>etwas Grünes</b> trägt, ist <b>immer ein Mensch</b> — Zombies tragen nie grün.</p>
+          <p>🔍 Bewege die <b>Lupe</b> über die Person, um die kleinen Anzeichen zu sehen.</p>
+          <p>🧟 <b>Jeder</b> Zombie hat mindestens ein Anzeichen — schau genau hin, dann ist es kein Glücksspiel!</p>
+          <p>🤡 Manchmal kommt ein <b>Clown</b> und will <b>Schere-Stein-Papier</b> spielen.</p>
+          <p>🎯 Lass <b>10 Menschen</b> rein und gewinne <b>20 €</b>! Ein Zombie rein = verloren.</p>
+        </div>
+        <button id="btn-start">Los geht's!</button>
+      </div>
+
+      <div id="overlay-win" class="overlay hidden">
+        <h1>🎉 Geschafft!</h1>
+        <p class="subtitle">Du hast 10 Menschen sicher reingelassen!</p>
+        <div class="result-box">
+          <p>🚪 Gerettete Menschen: <b id="win-letin">10</b></p>
+          <p>💦 Abgewehrte Zombies: <b id="win-zapped">0</b></p>
+        </div>
+        <p class="euro-prize">💶 Belohnung: <b id="win-euro">20 €</b></p>
+        <p class="hs-message">Dein Haus ist sicher! 🏠</p>
+        <button id="btn-restart-win">Nochmal spielen</button>
+      </div>
+
+      <div id="overlay-lose" class="overlay hidden">
+        <h1>🧟 Verloren!</h1>
+        <p class="subtitle">Du hast einen Zombie reingelassen!</p>
+        <div class="result-box">
+          <p id="lose-reason"></p>
+          <p>🚪 Du hattest schon <b id="lose-letin">0</b> Menschen gerettet.</p>
+        </div>
+        <button id="btn-restart-lose">Nochmal versuchen</button>
+      </div>
+    </div>
+
+    <div class="controls" id="controls-main">
+      <button id="btn-water" class="action-btn red">💦 Wasser spritzen</button>
+      <button id="btn-open" class="action-btn green">🚪 Reinlassen</button>
+    </div>
+    <div class="controls rps hidden" id="controls-rps">
+      <button class="rps-btn" data-rps="stein">✊<span>Stein</span></button>
+      <button class="rps-btn" data-rps="schere">✌️<span>Schere</span></button>
+      <button class="rps-btn" data-rps="papier">✋<span>Papier</span></button>
+    </div>
+
+    <div class="info-panel">
+      <div class="info-row">
+        <span class="info-label">Tipp:</span>
+        Lies den <b>Steckbrief</b> genau und merk dir die Anzeichen! Manche siehst du nur mit der <b>Lupe</b>.
+        Achtung: Manche Menschen sehen gruselig aus, sind aber harmlos — nur was im Steckbrief steht, zählt!
+      </div>
+    </div>
+  </div>
+  <script src="zombie.js"></script>
+</body>
+</html>

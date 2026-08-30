@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mörder finden</title>
+  <link rel="stylesheet" href="murder.css">
+</head>
+<body>
+  <a href="index.html" class="back-link">← Zurück zum Menü</a>
+  <div class="game-wrap">
+
+    <div class="topbar">
+      <div class="panel poster">
+        <div class="panel-label wanted">🚨 GESUCHT</div>
+        <canvas id="poster" width="160" height="180"></canvas>
+        <div class="panel-caption">Der Mörder</div>
+      </div>
+
+      <div class="status">
+        <div class="timer-big" id="timer">2:00</div>
+        <div class="timebar"><div id="timebar-fill"></div></div>
+        <div class="status-msg" id="status-msg">Finde den Mörder auf der Party!</div>
+        <div class="wrong-line">Falsche Verdächtigungen: <b id="wrong-count">0</b>
+          <span class="pen">(−10 s pro Fehler)</span></div>
+      </div>
+
+      <div class="panel inspect">
+        <div class="panel-label">🔍 LUPE</div>
+        <canvas id="inspect" width="160" height="180"></canvas>
+        <div class="panel-caption" id="inspect-caption">—</div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="game" width="960" height="560"></canvas>
+
+      <div id="overlay-menu" class="overlay">
+        <h1>🕵️ Mörder finden</h1>
+        <p class="subtitle">Auf der Riesenparty versteckt sich ein Mörder …</p>
+        <div class="rules">
+          <p>📸 Links siehst du das <b>Fahndungsfoto</b> des Mörders.</p>
+          <p>🎉 Auf der Party feiern <b>ganz viele Menschen</b> — einer davon ist er!</p>
+          <p>🔍 Fahre über eine Person, dann siehst du sie groß in der <b>Lupe</b> — vergleiche mit dem Foto.</p>
+          <p>🖱️ <b>Klick</b> die verdächtige Person an und drück dann auf <b>Verhaften</b>.</p>
+          <p>⏱️ Du hast <b>2 Minuten</b>. Jede falsche Verhaftung kostet <b>10 Sekunden</b>!</p>
+          <p>👀 Achtung: Viele sehen <b>fast</b> gleich aus — schau genau auf Haare, Brille, Hut und Kleidung.</p>
+        </div>
+        <button id="btn-start">Los geht's!</button>
+      </div>
+
+      <div id="overlay-win" class="overlay hidden">
+        <h1>🎉 Gefasst!</h1>
+        <p class="subtitle">Du hast den Mörder auf der Party erwischt!</p>
+        <div class="result-box">
+          <p>⏱️ Gebraucht: <b id="win-time">0:00</b></p>
+          <p>❌ Fehlversuche: <b id="win-wrong">0</b></p>
+        </div>
+        <p class="hs-message">Guter Spürsinn, Detektiv! 🕵️</p>
+        <button id="btn-restart-win">Nochmal spielen</button>
+      </div>
+
+      <div id="overlay-lose" class="overlay hidden">
+        <h1>🔪 Entkommen!</h1>
+        <p class="subtitle">Der Mörder hat sich davongemacht …</p>
+        <div class="result-box">
+          <p id="lose-reason"></p>
+        </div>
+        <button id="btn-restart-lose">Nochmal versuchen</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-accuse" disabled>🔒 Verhaften</button>
+    </div>
+
+    <div class="info-panel">
+      <div class="info-row">
+        <span class="info-label">Tipp:</span>
+        Vergleiche das <b>Foto</b> mit der <b>Lupe</b>! Es passt nur <b>eine einzige</b> Person genau —
+        gleiche Haare, gleicher Hut, gleiche Brille, gleiches Shirt. Alle anderen unterscheiden sich in einem Detail.
+      </div>
+    </div>
+  </div>
+  <script src="murder.js"></script>
+</body>
+</html>
