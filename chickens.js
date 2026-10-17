@@ -30,8 +30,16 @@ const state = {
   spawnTimer: 0,
   shotCooldown: 0,
   highscore: 0,
-  diamondSpawns: []
+  diamondSpawns: [],
+  farmer: null,
+  nextFarmerTime: 0
 };
+
+// === Betrunkener Bauer ===
+// Er braucht 2s zum Zielen; wir haben insgesamt 3s, um ihn zu treffen,
+// sonst schießt er auf uns und das Spiel ist vorbei.
+const FARMER_AIM_TIME = 2;   // Sekunden bis er fertig gezielt hat
+const FARMER_DEADLINE = 3;   // Sekunden bis er abdrückt
 
 // Diamanthuhn-Spawns pro Runde: garantiert 1, dann 60% Chance auf 2., dann 30% auf 3.
 const DIAMOND_EXTRA_CHANCES = [0.6, 0.3];
@@ -41,8 +49,10 @@ const DIAMOND_WINDOW = [5, GAME_DURATION - 5];
 // === DOM ===
 const overlayMenu = document.getElementById('overlay-menu');
 const overlayGameover = document.getElementById('overlay-gameover');
+const overlayDead = document.getElementById('overlay-dead');
 const btnStart = document.getElementById('btn-start');
 const btnRestart = document.getElementById('btn-restart');
+const btnDeadRestart = document.getElementById('btn-dead-restart');
 const hitCountEl = document.getElementById('hit-count');
 const highscoreEl = document.getElementById('highscore');
 const timerEl = document.getElementById('timer');
@@ -54,6 +64,10 @@ highscoreEl.textContent = state.highscore;
 btnStart.addEventListener('click', startGame);
 btnRestart.addEventListener('click', () => {
   overlayGameover.classList.add('hidden');
+  overlayMenu.classList.remove('hidden');
+});
+btnDeadRestart.addEventListener('click', () => {
+  overlayDead.classList.add('hidden');
   overlayMenu.classList.remove('hidden');
 });
 
@@ -70,6 +84,9 @@ function startGame() {
   state.popups = [];
   state.spawnTimer = 0;
   state.shotCooldown = 0;
+  state.farmer = null;
+  // Erster Bauer frühestens nach 8–14 Sekunden
+  state.nextFarmerTime = 8 + Math.random() * 6;
   // Diamanthuhn: garantiert 1 pro Runde, plus weitere mit fallender Chance
   state.diamondSpawns = [];
   const pushDiamond = () => state.diamondSpawns.push({
@@ -84,6 +101,7 @@ function startGame() {
   timerEl.textContent = GAME_DURATION;
   overlayMenu.classList.add('hidden');
   overlayGameover.classList.add('hidden');
+  overlayDead.classList.add('hidden');
   canvas.classList.add('playing');
 }
 
@@ -107,6 +125,7 @@ const inputTotal = document.getElementById('count-total');
 function endGame() {
   state.running = false;
   canvas.classList.remove('playing');
+  state.farmer = null;
 
   // Anzahlen anzeigen
   displayWhite.textContent = state.hits.white;
@@ -119,6 +138,15 @@ function endGame() {
   resultStepEl.classList.add('hidden');
   overlayGameover.classList.remove('hidden');
   setTimeout(() => inputTotal.focus(), 100);
+}
+
+// Vom Bauern erschossen — sofortiges Spielende, keine Auswertung
+function endGameByFarmer() {
+  state.running = false;
+  canvas.classList.remove('playing');
+  state.farmer = null;
+  overlayGameover.classList.add('hidden');
+  overlayDead.classList.remove('hidden');
 }
 
 btnEvaluate.addEventListener('click', evaluateCounts);
@@ -256,6 +284,17 @@ canvas.addEventListener('touchcancel', (e) => {
 function shoot(sx, sy) {
   state.shotsFired++;
   state.shotCooldown = 0.18; // Sekunden
+
+  // Duell: Solange der Bauer zielt, zählt nur ein Treffer auf ihn.
+  if (state.farmer && !state.farmer.dead) {
+    if (hitFarmer(sx, sy)) {
+      killFarmer();
+    } else {
+      spawnPopup(sx, sy - 12, 'X', '#ff4444', 0.5);
+    }
+    return;
+  }
+
   // Mündungsblitz / Kamera-Shake könnten hier hin
   let hit = null;
   // Treffer prüfen — größtes vorne
@@ -340,6 +379,64 @@ function spawnWaste(x, y) {
   });
 }
 
+// === Betrunkener Bauer ===
+function spawnFarmer() {
+  const margin = 140;
+  const x = margin + Math.random() * (W - margin * 2);
+  state.farmer = {
+    x,
+    groundY: H - 54,   // Füße stehen auf der Wiese
+    t: 0,              // Sekunden seit Erscheinen
+    dead: false,
+    fired: false,
+    vy: 0,
+    fallRot: 0,
+    swayPhase: Math.random() * Math.PI * 2
+  };
+  spawnPopup(x, H - 190, '⚠ BAUER!', '#ff3030', 1.2);
+}
+
+// Trefferzone des Bauern (Oberkörper + Kopf), großzügig
+function hitFarmer(sx, sy) {
+  const f = state.farmer;
+  const cx = f.x;
+  const cy = f.groundY - 70;   // Mitte Oberkörper
+  const dx = sx - cx;
+  const dy = (sy - cy) * 0.75; // etwas höher als breit
+  return dx * dx + dy * dy <= 52 * 52;
+}
+
+function killFarmer() {
+  const f = state.farmer;
+  f.dead = true;
+  f.t = 0;
+  f.vy = -40;
+  spawnFeathers(f.x, f.groundY - 80, '#c94f3d');
+  spawnPopup(f.x, f.groundY - 150, 'GERETTET!', '#51cf66', 1.0);
+  // Nächster Bauer erst 14–22 Spielsekunden später
+  const elapsed = (performance.now() - state.startTime) / 1000;
+  state.nextFarmerTime = elapsed + 14 + Math.random() * 8;
+}
+
+// Gibt true zurück, wenn der Spieler erschossen wurde (Spielende).
+function updateFarmer(dt) {
+  const f = state.farmer;
+  if (f.dead) {
+    // Kippt zur Seite und sinkt weg
+    f.t += dt;
+    f.fallRot = Math.min(Math.PI / 2, f.fallRot + dt * 4);
+    if (f.t > 1.1) state.farmer = null;
+    return false;
+  }
+  f.t += dt;
+  if (f.t >= FARMER_DEADLINE) {
+    f.fired = true;
+    endGameByFarmer();
+    return true;
+  }
+  return false;
+}
+
 // === Federn-Partikel ===
 function spawnFeathers(x, y, color) {
   for (let i = 0; i < 14; i++) {
@@ -367,6 +464,10 @@ function spawnPopup(x, y, text, color, life) {
 function update(dt) {
   if (!state.running) return;
 
+  // Während des Bauer-Duells friert die Rundenzeit ein (faires Duell).
+  const duelActive = state.farmer && !state.farmer.dead;
+  if (duelActive) state.startTime += dt * 1000;
+
   // Timer
   const elapsed = (performance.now() - state.startTime) / 1000;
   state.timeLeft = Math.max(0, GAME_DURATION - elapsed);
@@ -376,18 +477,31 @@ function update(dt) {
     return;
   }
 
-  // Schwierigkeit steigt mit der Zeit (Spawn-Rate hoch)
-  const difficulty = 1 + (1 - state.timeLeft / GAME_DURATION) * 1.2;
-  state.spawnTimer -= dt * difficulty;
-  if (state.spawnTimer <= 0) {
-    spawnChicken();
-    state.spawnTimer = 0.45 + Math.random() * 0.6;
+  // Bauer erscheinen lassen (nicht mehr in den letzten Sekunden)
+  if (!state.farmer && elapsed >= state.nextFarmerTime && elapsed < GAME_DURATION - 4) {
+    spawnFarmer();
   }
-  // Geplante Diamanthuhn-Spawns (1–3 pro Runde, garantiert mindestens einer)
-  for (const ds of state.diamondSpawns) {
-    if (!ds.spawned && elapsed >= ds.time) {
-      spawnChicken('diamond');
-      ds.spawned = true;
+  // Bauer updaten — kann das Spiel beenden
+  if (state.farmer) {
+    const playerDied = updateFarmer(dt);
+    if (playerDied) return;
+  }
+
+  // Neue Hühner nur, wenn gerade kein Duell läuft
+  if (!duelActive) {
+    // Schwierigkeit steigt mit der Zeit (Spawn-Rate hoch)
+    const difficulty = 1 + (1 - state.timeLeft / GAME_DURATION) * 1.2;
+    state.spawnTimer -= dt * difficulty;
+    if (state.spawnTimer <= 0) {
+      spawnChicken();
+      state.spawnTimer = 0.45 + Math.random() * 0.6;
+    }
+    // Geplante Diamanthuhn-Spawns (1–3 pro Runde, garantiert mindestens einer)
+    for (const ds of state.diamondSpawns) {
+      if (!ds.spawned && elapsed >= ds.time) {
+        spawnChicken('diamond');
+        ds.spawned = true;
+      }
     }
   }
   // Cooldown
@@ -486,6 +600,9 @@ function render() {
 
   // Boden mit Bäumen (unten)
   drawHorizon();
+
+  // Betrunkener Bauer (steht auf der Wiese, vor dem Boden)
+  if (state.farmer) drawFarmer(state.farmer);
 
   // Zielfernrohr
   if (state.running) {
@@ -846,6 +963,167 @@ function drawChicken(ch) {
       ctx.fill();
     }
   }
+}
+
+// Hilfs-Pfad: abgerundetes Rechteck
+function roundRectPath(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// === Bauer zeichnen ===
+function drawFarmer(f) {
+  const aimP = Math.min(1, f.t / FARMER_AIM_TIME);
+
+  // Schatten
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(f.x, f.groundY + 4, 40, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(f.x, f.groundY);
+  if (f.dead) {
+    ctx.rotate(f.fallRot);
+    ctx.globalAlpha = Math.max(0, 1 - f.t / 1.1);
+  } else {
+    // betrunkenes Schwanken
+    const sway = Math.sin(performance.now() / 320 + f.swayPhase) * 0.09;
+    ctx.rotate(sway);
+  }
+
+  // Beine (blaue Latzhose)
+  ctx.strokeStyle = '#3a4a6a';
+  ctx.lineWidth = 11;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-10, -30); ctx.lineTo(-12, -2);
+  ctx.moveTo(10, -30);  ctx.lineTo(12, -2);
+  ctx.stroke();
+  // Stiefel
+  ctx.strokeStyle = '#2a1a0a';
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.moveTo(-12, -4); ctx.lineTo(-20, -2);
+  ctx.moveTo(12, -4);  ctx.lineTo(20, -2);
+  ctx.stroke();
+
+  // kariertes Hemd
+  ctx.fillStyle = '#c0392b';
+  roundRectPath(-20, -78, 40, 50, 8);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 2;
+  for (let gx = -16; gx <= 16; gx += 8) { ctx.beginPath(); ctx.moveTo(gx, -78); ctx.lineTo(gx, -28); ctx.stroke(); }
+  for (let gy = -72; gy <= -32; gy += 8) { ctx.beginPath(); ctx.moveTo(-20, gy); ctx.lineTo(20, gy); ctx.stroke(); }
+  // Latzhose
+  ctx.fillStyle = '#3a4a6a';
+  roundRectPath(-18, -58, 36, 32, 6);
+  ctx.fill();
+  ctx.fillRect(-16, -74, 6, 20);
+  ctx.fillRect(10, -74, 6, 20);
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath(); ctx.arc(-13, -56, 2, 0, Math.PI * 2); ctx.arc(13, -56, 2, 0, Math.PI * 2); ctx.fill();
+
+  // Kopf
+  ctx.fillStyle = '#e8b88a';
+  ctx.beginPath();
+  ctx.arc(0, -92, 15, 0, Math.PI * 2);
+  ctx.fill();
+  // betrunkene rote Wangen
+  ctx.fillStyle = 'rgba(230,80,70,0.5)';
+  ctx.beginPath(); ctx.arc(-8, -88, 4, 0, Math.PI * 2); ctx.arc(8, -88, 4, 0, Math.PI * 2); ctx.fill();
+  // rote Nase
+  ctx.fillStyle = '#e63946';
+  ctx.beginPath(); ctx.arc(0, -88, 3.5, 0, Math.PI * 2); ctx.fill();
+  // betrunkene x_x Augen
+  ctx.strokeStyle = '#1a1a2e';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-9, -97); ctx.lineTo(-4, -93); ctx.moveTo(-4, -97); ctx.lineTo(-9, -93);
+  ctx.moveTo(4, -97); ctx.lineTo(9, -93); ctx.moveTo(9, -97); ctx.lineTo(4, -93);
+  ctx.stroke();
+  // Strohhut
+  ctx.fillStyle = '#d9b44a';
+  ctx.beginPath(); ctx.ellipse(0, -104, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -107, 12, 10, 0, Math.PI, 0); ctx.fill();
+  ctx.fillRect(-12, -107, 24, 4);
+  ctx.strokeStyle = '#8a6a1a';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-12, -104); ctx.lineTo(12, -104); ctx.stroke();
+
+  // Gewehr (dreht sich beim Zielen nach oben zum Spieler)
+  ctx.save();
+  ctx.translate(6, -66);
+  const restAng = 0.25;
+  const aimAng = -1.15;
+  ctx.rotate(restAng + (aimAng - restAng) * aimP);
+  ctx.fillStyle = '#4a4a55';
+  roundRectPath(0, -3, 56, 6, 2);
+  ctx.fill();
+  ctx.fillStyle = '#6b4423';
+  roundRectPath(-16, -4, 20, 9, 2);
+  ctx.fill();
+  // Mündung
+  ctx.fillStyle = '#2a2a30';
+  ctx.beginPath(); ctx.arc(56, 0, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  // Arm zur Waffe
+  ctx.strokeStyle = '#c0392b';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(-4, -60);
+  ctx.lineTo(8, -66);
+  ctx.stroke();
+
+  ctx.restore();
+
+  if (!f.dead) drawFarmerThreat(f);
+}
+
+function drawFarmerThreat(f) {
+  const remaining = Math.max(0, FARMER_DEADLINE - f.t);
+
+  // Nach dem Zielen: pulsierende Gefahrenlinie Richtung Spieler
+  if (f.t >= FARMER_AIM_TIME) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 70);
+    ctx.save();
+    ctx.globalAlpha = 0.3 + pulse * 0.4;
+    ctx.strokeStyle = '#ff2020';
+    ctx.lineWidth = 2 + pulse * 2;
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath();
+    ctx.moveTo(f.x, f.groundY - 78);
+    ctx.lineTo(state.mouse.x, state.mouse.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Countdown-Ring über dem Bauern
+  const cx = f.x, cy = f.groundY - 150;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.65)';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = remaining <= 1 ? '#ff2020' : '#ff9f1c';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 18, -Math.PI / 2, -Math.PI / 2 + (remaining / FARMER_DEADLINE) * Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(Math.ceil(remaining), cx, cy + 1);
+  ctx.restore();
 }
 
 function drawFeather(f) {

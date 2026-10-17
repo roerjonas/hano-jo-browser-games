@@ -230,6 +230,25 @@ canvas.playing {
   text-align: center;
 }
 
+.warning {
+  font-size: 15px;
+  color: #ffd0d0;
+  max-width: 480px;
+  text-align: center;
+  background: rgba(230, 57, 70, 0.18);
+  border: 2px solid #e63946;
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.warning b { color: #ff8a8a; }
+
+.dead-title {
+  color: #ff5a5a !important;
+}
+
 .howto b {
   color: #a3e635;
 }
@@ -496,6 +515,7 @@ button:active {
   .instructions { font-size: 14px; }
   .chicken-points { font-size: 14px; padding: 8px 14px; gap: 4px; }
   .howto { font-size: 12px; max-width: 100%; }
+  .warning { font-size: 12px; max-width: 100%; padding: 8px 12px; }
 
   button {
     margin-top: 10px;

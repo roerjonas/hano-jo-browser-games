@@ -47,6 +47,7 @@
           </div>
         </div>
         <p class="howto">Am Ende musst du selber zählen und ausrechnen — wenn alles stimmt, gibt's <b>Bonus-Punkte!</b></p>
+        <p class="warning">⚠ Vorsicht: Manchmal taucht ein <b>betrunkener Bauer</b> mit Gewehr auf. Triff ihn <b>innerhalb von 3 Sekunden</b> — sonst schießt er und das Spiel ist vorbei!</p>
         <button id="btn-start">Los geht's!</button>
       </div>
 
@@ -95,6 +96,13 @@
           </div>
           <button id="btn-restart">Nochmal spielen</button>
         </div>
+      </div>
+
+      <div id="overlay-dead" class="overlay hidden">
+        <h1 class="dead-title">Erwischt! 💥</h1>
+        <p class="subtitle">Der betrunkene Bauer war schneller — du wurdest getroffen!</p>
+        <p class="howto">Nächstes Mal: Wenn der Bauer auftaucht, zuerst <b>ihn</b> treffen — du hast nur <b>3 Sekunden</b>.</p>
+        <button id="btn-dead-restart">Nochmal spielen</button>
       </div>
     </div>
 
