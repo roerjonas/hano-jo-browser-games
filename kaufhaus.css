@@ -1,0 +1,210 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: radial-gradient(ellipse at center, #121212 0%, #030303 100%);
+  color: #d8d8d8;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 56px 16px 24px;
+}
+
+.back-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  color: #e0b04a;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: bold;
+  background: #151515;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 2px solid #2c2c2c;
+  z-index: 50;
+}
+.back-link:hover { border-color: #e0b04a; }
+
+.console { width: 1280px; max-width: 100%; }
+
+/* === HUD === */
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-family: "Courier New", monospace;
+}
+.hud-title { font-size: 22px; font-weight: bold; color: #e0b04a; letter-spacing: 2px; }
+.hud-title span { color: #777; font-size: 15px; letter-spacing: 1px; }
+.hud-right { display: flex; align-items: center; gap: 18px; font-size: 18px; }
+.attempts span { color: #ff4a4a; letter-spacing: 3px; }
+.clock { color: #9ef09e; }
+.icon-btn {
+  background: #1b1b1b; border: 2px solid #333; border-radius: 8px;
+  font-size: 18px; padding: 3px 9px; cursor: pointer;
+}
+
+/* === Layout === */
+.layout { display: grid; grid-template-columns: 1fr 300px; gap: 14px; align-items: start; }
+
+.monitor {
+  position: relative;
+  background: #000;
+  border: 10px solid #1c1c1c;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px #2c2c2c, 0 20px 50px rgba(0,0,0,0.8), inset 0 0 40px #000;
+  overflow: hidden;
+}
+.monitor canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) contrast(1.15) brightness(1.05);
+  cursor: crosshair;
+}
+.monitor.shake { animation: shake 0.12s infinite; }
+@keyframes shake {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-4px, 2px); }
+  50% { transform: translate(3px, -3px); }
+  75% { transform: translate(-2px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+
+.reboot {
+  position: absolute;
+  left: 50%; top: 68%;
+  transform: translateX(-50%);
+  background: #e0b04a; color: #111;
+  border: none; border-radius: 8px;
+  font-weight: bold; font-size: 18px;
+  padding: 10px 20px; cursor: pointer;
+}
+.reboot[hidden] { display: none; }
+
+.cam-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.thumb {
+  background: #111; border: 3px solid #2a2a2a; border-radius: 8px;
+  padding: 0; cursor: pointer; overflow: hidden; color: #bbb;
+  font-family: "Courier New", monospace; font-size: 13px; font-weight: bold;
+  transition: border-color 0.15s;
+}
+.thumb canvas { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.15); }
+.thumb span { display: block; padding: 4px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thumb:hover { border-color: #666; }
+.thumb.active { border-color: #e0b04a; color: #e0b04a; }
+.thumb.down span { color: #ff5a5a; }
+.thumb.motion span::after { content: " ●"; color: #ff9c3a; }
+.thumb.alert { animation: alertBorder 0.6s infinite; }
+@keyframes alertBorder { 50% { border-color: #ff2a2a; } }
+
+/* === Side panels === */
+.side { display: flex; flex-direction: column; gap: 10px; }
+.panel { background: #141414; border: 2px solid #262626; border-radius: 10px; padding: 10px; }
+.panel-title {
+  font-family: "Courier New", monospace; font-weight: bold; font-size: 14px;
+  color: #e0b04a; margin-bottom: 6px; letter-spacing: 1px;
+}
+
+.door-status { font-family: "Courier New", monospace; font-size: 18px; font-weight: bold; color: #7ee07e; }
+.door-panel.warn { border-color: #b8761f; }
+.door-panel.warn .door-status { color: #ffb347; }
+.door-panel.danger { animation: dangerPanel 0.35s infinite; }
+.door-panel.danger .door-status { color: #ff3b3b; }
+@keyframes dangerPanel { 50% { background: #3a0808; border-color: #ff2a2a; } }
+
+#zoom {
+  display: block; width: 100%; height: auto;
+  background: #0a0a0a; border-radius: 6px;
+  filter: grayscale(1) contrast(1.1);
+}
+.target-label { font-size: 13px; color: #aaa; margin: 6px 0 8px; min-height: 34px; }
+.target-label b { color: #fff; }
+.arrest {
+  width: 100%; padding: 10px; font-size: 17px; font-weight: bold;
+  background: #b3261e; color: #fff; border: none; border-radius: 8px; cursor: pointer;
+}
+.arrest:disabled { background: #3a3a3a; color: #777; cursor: not-allowed; }
+.arrest:not(:disabled):hover { background: #d33a2f; }
+
+.dossier { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.dossier li { padding: 3px 6px; border-radius: 4px; background: #1c1c1c; color: #666; }
+.dossier li.known { color: #f0f0f0; background: #23301f; }
+.dossier li.known.beh { background: #2c2236; }
+.dossier li .cat { font-size: 11px; color: #8a8a8a; margin-right: 4px; }
+
+.cia-log { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.msg {
+  font-family: "Courier New", monospace; font-size: 13px; line-height: 1.35;
+  background: #0c1a0c; color: #9ef09e; border-left: 3px solid #3d8f3d;
+  padding: 5px 7px; border-radius: 4px;
+}
+.msg .t { color: #5a9a5a; margin-right: 4px; }
+.msg.clue { background: #1d1a08; color: #ffe08a; border-left-color: #e0b04a; }
+.msg.bad { background: #200909; color: #ff9a9a; border-left-color: #d33; }
+.msg.new { animation: msgIn 0.6s ease-out 3; }
+@keyframes msgIn { 50% { filter: brightness(1.8); } }
+
+/* === Overlays === */
+.overlay {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(0, 0, 0, 0.82);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; overflow-y: auto;
+}
+.overlay.hidden { display: none; }
+.overlay-box {
+  background: #121212; border: 2px solid #3a3a3a; border-radius: 14px;
+  padding: 26px 28px; max-width: 620px; width: 100%; text-align: center;
+  box-shadow: 0 20px 60px #000;
+}
+.overlay-box h1 { font-size: 38px; color: #e0b04a; letter-spacing: 2px; margin-bottom: 6px; }
+.overlay-box.lose h1 { color: #ff4a4a; }
+.overlay-box.win h1 { color: #7ee07e; }
+.subtitle { color: #999; font-family: "Courier New", monospace; margin-bottom: 14px; }
+.briefing { text-align: left; font-size: 16px; line-height: 1.5; margin-bottom: 18px; }
+.briefing p { margin-bottom: 10px; }
+.briefing ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.big-btn {
+  background: #e0b04a; color: #111; border: none; border-radius: 10px;
+  font-size: 20px; font-weight: bold; padding: 12px 28px; cursor: pointer;
+}
+.big-btn:hover { filter: brightness(1.15); }
+.overlay-box canvas { display: block; margin: 6px auto 10px; border-radius: 8px; background: #0a0a0a; filter: grayscale(1); max-width: 100%; }
+.reveal-label { color: #ccc; font-weight: bold; }
+.traits { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 18px; }
+.traits li { background: #222; padding: 4px 9px; border-radius: 12px; font-size: 13px; }
+.traits li.beh { background: #2c2236; }
+
+#scare { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; display: none; }
+
+/* === Handy / schmale Bildschirme === */
+@media (max-width: 900px) {
+  body { padding: 50px 8px 16px; }
+  .layout { grid-template-columns: 1fr; }
+  .hud-title { font-size: 17px; }
+  .hud-title span { display: none; }
+  .hud-right { gap: 10px; font-size: 15px; }
+  .monitor { border-width: 5px; border-radius: 8px; }
+  .cam-strip { gap: 4px; }
+  .thumb { font-size: 10px; border-width: 2px; }
+  .side { display: grid; grid-template-columns: 1fr 1fr; }
+  .door-panel, .cia-panel { grid-column: 1 / -1; }
+  .reboot { font-size: 15px; padding: 8px 14px; }
+}
+@media (max-width: 520px) {
+  .side { gap: 6px; }
+  .panel { padding: 7px; }
+  .target-label { font-size: 12px; min-height: 0; }
+  .arrest { font-size: 15px; padding: 9px 4px; }
+  .dossier { font-size: 12px; }
+  .door-status { font-size: 15px; }
+  .thumb span { font-size: 9px; }
+  .overlay-box { padding: 18px 14px; }
+  .overlay-box h1 { font-size: 28px; }
+  .briefing { font-size: 14px; }
+}

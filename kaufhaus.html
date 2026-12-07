@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verrücktes Kaufhaus</title>
+  <link rel="stylesheet" href="kaufhaus.css">
+</head>
+<body>
+  <a href="index.html" class="back-link">← Zurück</a>
+
+  <div class="console" id="console">
+    <header class="hud">
+      <div class="hud-title">VERRÜCKTES KAUFHAUS <span>· Überwachungszentrale</span></div>
+      <div class="hud-right">
+        <div class="attempts">Versuche: <span id="attempts">●●●</span></div>
+        <div class="clock" id="clock">23:40:00</div>
+        <button id="btn-mute" class="icon-btn" title="Ton an/aus">🔊</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="monitor-col">
+        <div class="monitor" id="monitor">
+          <canvas id="cam" width="960" height="540"></canvas>
+          <button id="btn-reboot" class="reboot" hidden>⟳ Kamera neu starten</button>
+        </div>
+        <div class="cam-strip">
+          <button class="thumb" data-cam="0"><canvas width="240" height="135"></canvas><span>1 · Süßigkeiten</span></button>
+          <button class="thumb" data-cam="1"><canvas width="240" height="135"></canvas><span>2 · Spielzeug</span></button>
+          <button class="thumb" data-cam="2"><canvas width="240" height="135"></canvas><span>3 · Kleidung</span></button>
+          <button class="thumb" data-cam="3"><canvas width="240" height="135"></canvas><span>4 · Elektronik</span></button>
+          <button class="thumb hall" data-cam="4"><canvas width="240" height="135"></canvas><span>5 · Flur / Büro</span></button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="panel door-panel" id="door-panel">
+          <div class="panel-title">🚪 Bürotür</div>
+          <div id="door-status" class="door-status">Verschlossen</div>
+        </div>
+
+        <div class="panel target-panel">
+          <div class="panel-title">🎯 Markierte Person</div>
+          <canvas id="zoom" width="220" height="190"></canvas>
+          <div id="target-label" class="target-label">Klicke im Kamerabild auf eine Person.</div>
+          <button id="btn-arrest" class="arrest" disabled>🚨 Festnehmen</button>
+        </div>
+
+        <div class="panel dossier-panel">
+          <div class="panel-title">📁 Akte: Täter</div>
+          <ul id="dossier-list" class="dossier"></ul>
+        </div>
+
+        <div class="panel cia-panel">
+          <div class="panel-title">📡 Funk: CIA-Hauptquartier</div>
+          <div id="cia-log" class="cia-log"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Start -->
+  <div class="overlay" id="overlay-start">
+    <div class="overlay-box">
+      <h1>Verrücktes Kaufhaus</h1>
+      <p class="subtitle">STRENG GEHEIM · Einsatzbefehl der CIA</p>
+      <div class="briefing">
+        <p>Agenten, in diesem Kaufhaus versteckt sich ein <b>Mörder</b>. Wir wissen nicht, wer es ist, aber wir wissen: <b>Er will zu eurem Büro.</b></p>
+        <ul>
+          <li>📺 Klickt unten auf die <b>Kameras</b> (oder Tasten <b>1–5</b>), um in die Abteilungen zu schauen.</li>
+          <li>📡 Das Hauptquartier funkt euch nach und nach <b>Hinweise</b> zu Kleidung und Verhalten.</li>
+          <li>🎯 Klickt auf eine Person, um sie zu markieren, dann auf <b>Festnehmen</b>.</li>
+          <li>❌ Ihr habt nur <b>3 Versuche</b>. Jeder Fehler macht den Täter nervöser, und er wird schneller.</li>
+          <li>🚪 Behaltet den <b>Flur (CAM 5)</b> im Auge. Wenn sich die Bürotür öffnet, ist es vorbei …</li>
+        </ul>
+      </div>
+      <button id="btn-start" class="big-btn">Schicht beginnen</button>
+    </div>
+  </div>
+
+  <!-- Gewonnen -->
+  <div class="overlay hidden" id="overlay-win">
+    <div class="overlay-box win">
+      <h1>Täter gefasst!</h1>
+      <p class="subtitle" id="win-text"></p>
+      <canvas id="win-portrait" width="260" height="210"></canvas>
+      <ul class="traits" id="win-traits"></ul>
+      <button id="btn-restart-win" class="big-btn">Neue Schicht</button>
+    </div>
+  </div>
+
+  <!-- Verloren -->
+  <div class="overlay hidden" id="overlay-lose">
+    <div class="overlay-box lose">
+      <h1 id="lose-title">Die Tür ging auf …</h1>
+      <p class="subtitle" id="lose-text"></p>
+      <p class="reveal-label">Das war der Täter:</p>
+      <canvas id="lose-portrait" width="260" height="210"></canvas>
+      <ul class="traits" id="lose-traits"></ul>
+      <button id="btn-restart-lose" class="big-btn">Nochmal versuchen</button>
+    </div>
+  </div>
+
+  <canvas id="scare"></canvas>
+
+  <script src="kaufhaus.js"></script>
+</body>
+</html>
